@@ -162,10 +162,18 @@ with commas escaped as `#,` inside the `#{?...}`:
 
 **Window name.** While an agent runs, its window takes the session's name.
 An automatic name (`<start folder>-<xx>`) is cut to `xx`, since the tmux session
-usually says which project it is; a name set with `--name` or `/rename` stays
-whole. Only windows nobody named are taken over: `automatic-rename` on, or a
-bare shell or version name such as `zsh` or `2.1.296`. Windows you named stay as
-they are, and the window gets its name back when the agent exits.
+usually says which project it is. A custom name (`--name` or `/rename`) is
+kept as it is, unless `@claude_short_name` holds an extended regex that matches
+all of it: then the window shows the first capture group, if any. `{folder}` in
+the regex stands for the start folder's base name. For example, to show `review`
+for a session started in `~/src/app` with `--name app-review`:
+
+```tmux
+set -g @claude_short_name '^{folder}-([a-z]+)$'
+```
+
+Only windows nobody named are taken over, and they get their name back when
+the agent exits.
 
 **Picker columns.** Each row shows the session name, plus model and context %
 when a statusline writes them to `@claude_status_dir`: one
@@ -191,6 +199,7 @@ set -g @claude_forward_bell   'off'      # highlight the origin window on a bell
 set -g @claude_bell           'on'       # the Claude plugin rings the bell on done / blocked
 set -g @claude_dot            '…'        # how @claude_state is drawn; see Agent states
 set -g @claude_status_dir     '~/.cache/claude-agent-status'  # model and context % per session
+set -g @claude_short_name     ''         # regex that shortens a custom name; see Window name
 ```
 
 For example, to skip permission prompts in launched sessions:
